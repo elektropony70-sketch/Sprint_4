@@ -1,40 +1,114 @@
 package org.example.pages;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
 
 public class SecondPages {
+
+    private final WebDriver driver;
+    private WebDriverWait wait;
+
+    public SecondPages(WebDriver driver) {
+        this.driver = driver;
+        if (driver != null) {
+            this.wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+        }
+    }
+
+    //Кнопка заказать вверху
+    private final By topOrderButton = By.xpath("//div[contains(@class, 'Header_Nav')]/button[text()='Заказать']");
+
+    //Кнопка заказать внизу
+    private final By bottomOrderButton = By.xpath("//div[contains(@class, 'Home_FinishButton')]/button[text()='Заказать']");
+
 
     //Анкета
 
     //Имя
-    public By firstName = By.cssSelector("input[placeholder='* Имя']");
+    private final By firstName = By.cssSelector("input[placeholder='* Имя']");
     // Фамилия
-    public By lastName = By.cssSelector("input[placeholder='* Фамилия']");
+    private final By lastName = By.cssSelector("input[placeholder='* Фамилия']");
     // Адрес
-    public By address = By.cssSelector("input[placeholder='* Адрес: куда привезти заказ']");
+    private final By address = By.cssSelector("input[placeholder='* Адрес: куда привезти заказ']");
     // Станция
-    public By metro = By.className("select-search__input");
+    private final By metro = By.className("select-search__input");
     // Телефон
-    public By foneNumber = By.cssSelector("input[placeholder='* Телефон: на него позвонит курьер']");
+    private final By foneNumber = By.cssSelector("input[placeholder='* Телефон: на него позвонит курьер']");
     // Кнопка далее
-    public By dalee = By.xpath("//button[text()='Далее']");
+    private final By dalee = By.xpath("//button[text()='Далее']");
 
 
     //Аренда заголовок
-    public By proRent = By.xpath("//div[text()='Про аренду']");
+    private final By proRent = By.xpath("//div[text()='Про аренду']");
 
     //Дата поле
-    public By dateRent = By.cssSelector("input[placeholder='* Когда привезти самокат']");
+    private final By dateRent = By.cssSelector("input[placeholder='* Когда привезти самокат']");
 
     //Список дней аренды
-    public By termDropTime = By.className("Dropdown-arrow");
+    private final By termDropTime = By.className("Dropdown-arrow");
 
     //Выбор из списка аренды
-    public By timeRentSumcat = By.xpath(".//div[@class='Dropdown-option' and text()='двое суток']");
+    private final By timeRentSumcat = By.xpath(".//div[@class='Dropdown-option' and text()='двое суток']");
 
     //Кнопка заказать
-    public By finalOrderButton = By.xpath("//div[contains(@class, 'Order_Buttons')]/button[text()='Заказать']");
+    private final By finalOrderButton = By.xpath("//div[contains(@class, 'Order_Buttons')]/button[text()='Заказать']");
 
 
     //Форма готового заказа
-    public By redyRent = By.xpath("//button[text()='Да']");
+    private final By redyRent = By.xpath("//button[text()='Да']");
+
+    // Заголовок окна завершения заказа
+    private final By readyRentHeader = By.className("Order_ModalHeader__3FDaJ");
+
+    //Гетеры для кнопок заказа
+    public By getTopOrderButton() { return topOrderButton; }
+    public By getBottomOrderButton() { return bottomOrderButton; }
+
+    public void clickStartOrderButton(By orderButtonLocator) {
+        WebElement btn = driver.findElement(orderButtonLocator);
+
+        ((org.openqa.selenium.JavascriptExecutor) driver)
+                .executeScript("arguments[0].scrollIntoView(true);", btn);
+
+        if (this.wait == null) {
+            this.wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+        }
+
+        wait.until(ExpectedConditions.elementToBeClickable(btn)).click();
+    }
+    //Заполняем анкету
+    public void fillUserForm(String name, String surname, String userAddress, String phone) {
+        driver.findElement(firstName).sendKeys(name);
+        driver.findElement(lastName).sendKeys(surname);
+        driver.findElement(address).sendKeys(userAddress);
+
+        driver.findElement(metro).click();
+        driver.findElement(metro).sendKeys(Keys.DOWN, Keys.ENTER);
+
+        driver.findElement(foneNumber).sendKeys(phone);
+        driver.findElement(dalee).click();
+    }
+    //Заполняем аренду
+    public void fillRentForm(String dateText) throws Exception {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(proRent));
+        driver.findElement(dateRent).sendKeys(dateText, Keys.ENTER);
+        driver.findElement(proRent).click();
+        driver.findElement(termDropTime).click();
+        wait.until(ExpectedConditions.elementToBeClickable(timeRentSumcat)).click();
+        driver.findElement(finalOrderButton).click();
+    }
+
+    public void confirmOrder() {
+        wait.until(ExpectedConditions.elementToBeClickable(redyRent)).click();
+    }
+
+
+    public String getFinalSuccessText() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(readyRentHeader)).getText();
+    }
 }
