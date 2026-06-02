@@ -20,17 +20,19 @@ public class OrderSamokatTest {
     private WebDriver driver;
     private SecondPagesOrderSam secondPages;
     private final String buttonType;
+    private final String buttonDescription;
 
-    public OrderSamokatTest(String buttonType) {
+    public OrderSamokatTest(String buttonType, String buttonDescription) {
         this.buttonType = buttonType;
+        this.buttonDescription = buttonDescription;
     }
 
     // Parameterized для двух обоих кнопак
     @Parameterized.Parameters
     public static Collection<Object[]> getButtonsData() {
         return Arrays.asList(new Object[][] {
-                { "top" },    // Для первого прогона
-                { "bottom" }  // Для второго прогона
+                { "top","Верхняя кнопка заказа в хедере" },
+                { "bottom","Нижняя кнопка заказа на странице" }
         });
     }
 
