@@ -1,13 +1,12 @@
 package org.example;
 
-import org.example.pages.SecondPages;
+import org.example.pages.SecondPagesOrderSam;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
-import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 
@@ -17,26 +16,21 @@ import java.util.Collection;
 
 // Включаем параметризацию
 @RunWith(Parameterized.class)
-public class SecondTestRegist {
+public class OrderSamokatTest {
     private WebDriver driver;
-    private SecondPages secondPages;
-    private static final SecondPages dummyPages = new SecondPages(null);
+    private SecondPagesOrderSam secondPages;
+    private final String buttonType;
 
-    // Параметр локатор стартовой кнопки заказа
-    private final By startOrderButton;
-
-    public SecondTestRegist(By startOrderButton) {
-        this.startOrderButton = startOrderButton;
+    public OrderSamokatTest(String buttonType) {
+        this.buttonType = buttonType;
     }
 
-    // Parameterized для двух прогонов теста
+    // Parameterized для двух обоих кнопак
     @Parameterized.Parameters
     public static Collection<Object[]> getButtonsData() {
         return Arrays.asList(new Object[][] {
-                //вверхняя кнопка
-                {dummyPages.getTopOrderButton()},
-                //Нижняя кнопка
-                {dummyPages.getBottomOrderButton()}
+                { "top" },    // Для первого прогона
+                { "bottom" }  // Для второго прогона
         });
     }
 
@@ -46,13 +40,17 @@ public class SecondTestRegist {
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(3));
         driver.get("https://qa-scooter.praktikum-services.ru");
 
-        secondPages = new SecondPages(driver);
+        secondPages = new SecondPagesOrderSam(driver);
     }
 
     @Test
     public void orderTest() throws Exception {
         //Кликаем по стартовой кнопке
-        secondPages.clickStartOrderButton(startOrderButton);
+        if ("top".equals(buttonType)) {
+            secondPages.clickTopOrderButton();    // Клик по верхней кнопке
+        } else {
+            secondPages.clickBottomOrderButton(); // Клик по нижней кнопке
+        }
 
         //Заполняем анкету пользователя
         secondPages.fillUserForm("Саня", "Саратов", "Москва, ул. Ленина 1", "89991112233");

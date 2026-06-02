@@ -8,12 +8,12 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 
-public class SecondPages {
+public class SecondPagesOrderSam {
 
     private final WebDriver driver;
     private WebDriverWait wait;
 
-    public SecondPages(WebDriver driver) {
+    public SecondPagesOrderSam(WebDriver driver) {
         this.driver = driver;
         if (driver != null) {
             this.wait = new WebDriverWait(driver, Duration.ofSeconds(5));
@@ -65,11 +65,23 @@ public class SecondPages {
     // Заголовок окна завершения заказа
     private final By readyRentHeader = By.className("Order_ModalHeader__3FDaJ");
 
-    //Гетеры для кнопок заказа
-    public By getTopOrderButton() { return topOrderButton; }
-    public By getBottomOrderButton() { return bottomOrderButton; }
 
-    public void clickStartOrderButton(By orderButtonLocator) {
+
+    //МЕТОДЫ РАБОТЫ
+
+    // Клик по верхней кнопке
+    public void clickTopOrderButton() {
+        scrollToAndClickOrderButton(topOrderButton); // Вызываем метод со скроллом
+    }
+
+
+    // Клик по нижней кнопке
+    public void clickBottomOrderButton() {
+        scrollToAndClickOrderButton(bottomOrderButton); // Вызываем метод со скроллом
+    }
+
+    // Метод для скролла и клика
+    private void scrollToAndClickOrderButton(By orderButtonLocator) {
         WebElement btn = driver.findElement(orderButtonLocator);
 
         ((org.openqa.selenium.JavascriptExecutor) driver)
